@@ -31,6 +31,7 @@ public class Cuc_practica {
         accio = UtilitatsConsola.llegirSencer(" | 8:ALT, 4:ESQUERRA, 6:DRETA, 2:BAIX; 0:SORTIR: ");
         if(accio == 0)
             break;
+        
         gameOver=canviaPosicion(tauler,cuc,fulles,accio);
         
         
@@ -48,14 +49,15 @@ public class Cuc_practica {
    
     public static void inicializaJoc(int [][]tauler,ArrayList<int[]> cuc,ArrayList<int[]>fulles){
        int [] pos= UtilitatsArrays.generaArray(2, 0, NTAULER-1);
-       cuc.add(pos);   
+       cuc.add(pos);
+       
        tauler[pos[0]][pos[1]]=SIMBOL_CAPCUC;
        
-       for(int i =0;i<NFULLES;i++){
+       for(int i =0;i< NFULLES;i++){
        do {          
            pos= UtilitatsArrays.generaArray(2, 0, NTAULER-1);
       
-        }while(tauler[pos[0]][pos[1]]!=SIMBOL_BUIT );
+        }while(tauler[pos[0]][pos[1]]!= SIMBOL_BUIT );
          fulles.add(pos);  
          tauler[pos[0]][pos[1]]= SIMBOL_FULLA;  
        }
@@ -82,37 +84,37 @@ public class Cuc_practica {
     
     public static boolean canviaPosicion(int [][]tauler,ArrayList<int[]> cuc,ArrayList<int[]>fulles,int accio){
        
-        int [] capCuc= new int []{cuc.get(cuc.size()-1)[0],
+        int [] novaPos= new int []{cuc.get(cuc.size()-1)[0],
                                 cuc.get(cuc.size()-1)[1]};
         
-       tauler[capCuc[0]][capCuc[1]] = SIMBOL_CUC;
+       tauler[novaPos[0]][novaPos[1]] = SIMBOL_CUC;
        switch (accio) {
-            case 4 -> capCuc[1] = (capCuc[1] == 0 ? NTAULER-1 : --capCuc[1]); // ESQ
-            case 6 -> capCuc[1] = (capCuc[1] == NTAULER-1 ? 0 : ++capCuc[1]); // DRETA
-            case 8 -> capCuc[0] = (capCuc[0] == 0 ? NTAULER-1 : --capCuc[0]); // ALT
-            case 2 -> capCuc[0] = (capCuc[0] == NTAULER-1 ? 0 : ++capCuc[0]); //BAIX
+            case 4 -> novaPos[1] = (novaPos[1] == 0 ? NTAULER-1 : --novaPos[1]); // ESQ
+            case 6 -> novaPos[1] = (novaPos[1] == NTAULER-1 ? 0 : ++novaPos[1]); // DRETA
+            case 8 -> novaPos[0] = (novaPos[0] == 0 ? NTAULER-1 : --novaPos[0]); // ALT
+            case 2 -> novaPos[0] = (novaPos[0] == NTAULER-1 ? 0 : ++novaPos[0]); //BAIX
         }
        
        //si como hoja
-       if(tauler[capCuc[0]][capCuc[1]] == SIMBOL_FULLA){
-           cuc.add(capCuc);
-           tauler[capCuc[0]][capCuc[1]] = SIMBOL_CAPCUC;
+       if(tauler[novaPos[0]][novaPos[1]] == SIMBOL_FULLA){
+           cuc.add(novaPos);
+           tauler[novaPos[0]][novaPos[1]] = SIMBOL_CAPCUC;
            
            for (int i = 0; i< fulles.size();i++){
-               if(Arrays.equals(capCuc,fulles.get(i))){
+               if(Arrays.equals(novaPos,fulles.get(i))){
                     fulles.remove(i);                       
                }           
            }    
           return false;
        } //choca con sigo mismo
-       else if(tauler[capCuc[0]][capCuc[1]] == SIMBOL_CUC||tauler[capCuc[0]][capCuc[1]]==SIMBOL_CAPCUC){
+       else if(tauler[novaPos[0]][novaPos[1]] == SIMBOL_CUC||tauler[novaPos[0]][novaPos[1]]==SIMBOL_CAPCUC){
            return true;
            
        
        }else{//avanza sitio vacio
-           if (tauler[capCuc[0]][capCuc[1]] == SIMBOL_BUIT){
-               cuc.add(capCuc);
-              tauler[capCuc[0]][capCuc[1]] =SIMBOL_CAPCUC;
+           if (tauler[novaPos[0]][novaPos[1]] == SIMBOL_BUIT){
+               cuc.add(novaPos);
+              tauler[novaPos[0]][novaPos[1]] =SIMBOL_CAPCUC;
               
               tauler[cuc.get(0)[0]][cuc.get(0)[1]]= SIMBOL_BUIT;
               cuc.remove(0);

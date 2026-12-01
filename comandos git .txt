@@ -1,0 +1,10 @@
+cd "C:\Users\dadev\CLASE DAW1_2026-2027\PROGRAMCIÓN\Mis_Ejercicios_y_github"
+git add .
+git commit -m "Añadido proyecto space"
+git push
+git push -u origin main
+
+
+
+
+git pull

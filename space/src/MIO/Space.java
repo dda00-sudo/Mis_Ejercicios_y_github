@@ -1,4 +1,4 @@
-package space;
+package MIO;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,13 +10,18 @@ public class Space {
     static final char SIMBOL_BUIT = ' ';
     static final char SIMBOL_NAVE = 'O';
     static final char SIMBOL_ALIEN = '*';
-    static final int SIMBOL_GUN = '.';
+    static final char SIMBOL_GUN = '.';
+    static final char SIMBOL_EXPLO = 'X';
+    //static int[] EXPLOSION= null;
     
     public static void main(String[] args) {
         char[][] tauler = new char[NTAULER][NTAULER];  // tauler del joc
         int[] nave = new int[2];  // posició {fila,columna} del nave
         ArrayList<int[]> aliens = new ArrayList<>();
+        ArrayList<int[]> aliensMuertos = new ArrayList<>();
+        ArrayList<int[]> disparo = new ArrayList<>();
         int accio;
+        
         
         // Emplena el tauler amb el nave i les fulles
         inicialitzaJoc(tauler, nave, aliens);
@@ -25,11 +30,11 @@ public class Space {
             // Mostra el tauler
             UtilitatsArrays.mostraArray(nave);
             
-            mostraTauler(tauler,aliens,nave);
+            mostraTauler(tauler,aliens,nave,aliensMuertos,disparo);
             
             // Cambia la posició del nave
             accio = UtilitatsConsola.llegirSencer("ACCIONS: 4:ESQUERRA, 6:DRETA, 9:DISPARAR; 0:SORTIR: ");
-            cambiaPosicio(tauler,nave,accio,aliens);
+            cambiaPosicio(tauler,nave,accio,aliens,aliensMuertos,disparo);
         } while (accio != 0);
     }
     
@@ -40,7 +45,7 @@ public class Space {
         nave[1] = pos[1];
        
         // Col·loca NALIENS
-        for (int i=0; i<=NALIENS; i++) {
+        for (int i=0; i <NALIENS; i++) {//cuidado¡¡ < NO LLEVA =,sumaria uno mas
             boolean ok;
             // Col·loca alien        
             do {
@@ -58,32 +63,57 @@ public class Space {
                     ok = false;
                 
             } while (!ok);
+            
+            
             aliens.add(pos);
             // Situa alien en el tauler
             
         }
     }
     
-    public static void cambiaPosicio(char[][] tauler, int[] nave, int accio,ArrayList<int[]> aliens) {
+    public static void cambiaPosicio(char[][] tauler, int[] nave, int accio,ArrayList<int[]> aliens,ArrayList<int[]> aliensMuertos,ArrayList<int[]> disparo) {
         // Calcula nova posició
+        
+        
         switch (accio) {
             case 4 -> nave[1] = (nave[1] == 0 ? NTAULER-1 : --nave[1]); // ESQ
             case 6 -> nave[1] = (nave[1] == NTAULER-1 ? 0 : ++nave[1]); // DRETA
             case 9 -> { 
-                
+                disparo.clear();
                 for(int i = aliens.size()-1;i>=0;i--){
-                    if (nave[1]==aliens.get(i)[1]){                                            
-                        aliens.remove(i);
-                    }      
-                }          
+                     int[]alienPos = aliens.get(i);                   
+                    if (nave[1] == alienPos[1]){
+                       aliensMuertos.add(alienPos);                       
+                      aliens.remove(i);                      
+                    }     
+                }
+                //la estela del rayo
+               for(int i = nave[0]+1;i<NTAULER;i++){
+                   boolean hayAlien=false;
+                   
+                   for(int[]a:aliens){
+                       if(a[0]==i&&a[1]==nave[1]){
+                       hayAlien=true;
+                       break;
+                       }                   
+                   }
+                   
+               if(!hayAlien){
+                   disparo.add(new int[]{i,nave[1]});
+               }
+               
+                
+               }   
+            
             }
         }
     }
     
-    public static void mostraTauler(char[][] tauler, ArrayList<int[]> aliens, int[] nave) {
+    public static void mostraTauler(char[][] tauler, ArrayList<int[]> aliens, int[] nave,ArrayList<int[]> aliensMuertos,ArrayList<int[]>disparo) {// mostrar tabla
+        
         for (int i = 0; i < NTAULER; i++) {   
             for (int j = 0; j < NTAULER; j++) {
-                tauler[i][j]=SIMBOL_BUIT;
+                    tauler[i][j]=SIMBOL_BUIT;                                 
             }
         }
         
@@ -91,8 +121,18 @@ public class Space {
         
         for (int[] a : aliens)
             tauler[a[0]][a[1]] = SIMBOL_ALIEN;
-        
        
+        for (int[] d : disparo)
+            tauler[d[0]][d[1]] = SIMBOL_GUN;
+        
+        for (int[] x : aliensMuertos)
+            tauler[x[0]][x[1]] = SIMBOL_EXPLO;
+        
+        
+        
+       // if(EXPLOSION!=null){
+           // tauler[EXPLOSION[0]][EXPLOSION[1]]=SIMBOL_EXPLO;
+       // }
         
         for (int i = 0; i < NTAULER; i++) {
             System.out.print('|');

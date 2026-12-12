@@ -1,4 +1,4 @@
-package space;
+package MIO;
 
 import java.util.Scanner;
 
